@@ -231,6 +231,10 @@ entities:
         access: { Administrador: r, Contable: r, Vendedor: r }
         type: decimal
         bounds: { min: 0 }
+      discount_cop:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
+        type: decimal
+        bounds: { min: 0 }
       iva_cop:
         access: { Administrador: r, Contable: r, Vendedor: r }
         type: decimal
@@ -278,6 +282,10 @@ entities:
         bounds: { min: 1 }
       unit_price_per_carat_cop:
         access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      discount_cop:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
         type: decimal
         bounds: { min: 0 }
       line_total_cop:
