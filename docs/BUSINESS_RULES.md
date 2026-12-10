@@ -37,7 +37,7 @@
 - **Verification:** `tests/test_invariants.py::test_rn03_single_stone_exact_weight_property`
 
 ### `RN-04`: Colombian IVA 19% & Siigo Payment Parity
-- **Rule:** All national MZ gemstone sales apply `19%` IVA (`iva = round(subtotal * 0.19, 2)`), overriding legacy `1.2` spreadsheet factors. For Siigo `POST /v1/invoices`, `sum(payments[].value)` must equal `round(subtotal - discount + iva, 2)` to 2 decimal places.
+- **Rule:** All national MZ gemstone sales apply `19%` IVA (`iva = round((subtotal - discount) * 0.19, 2)`), overriding legacy `1.2` spreadsheet factors. For Siigo `POST /v1/invoices`, `sum(payments[].value)` must equal `round(subtotal - discount + iva, 2)` to 2 decimal places.
 - **Verification:** `tests/test_invariants.py::test_rn04_iva_19_and_payment_parity_property`
 
 ### `RN-05`: UVT Threshold for Consumidor Final (`222222222222`)

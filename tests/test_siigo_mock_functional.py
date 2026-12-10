@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import uuid
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 
 os.environ.setdefault("SIIGO_MOCK_USER", "sandbox@mz.co")
 os.environ.setdefault("SIIGO_MOCK_ACCESS_KEY", "sandbox-access-key")
@@ -11,6 +11,7 @@ os.environ.setdefault("SIIGO_MOCK_JWT_SECRET", "test-jwt-secret-key-for-siigo-mo
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+
 from siigo_mock.main import app  # noqa: E402
 
 
@@ -19,7 +20,7 @@ def _extract_list(payload: Any) -> list[dict[str, Any]]:
     if isinstance(payload, list):
         return payload
     if isinstance(payload, dict) and isinstance(payload.get("results"), list):
-        return payload["results"]
+        return cast(list[dict[str, Any]], payload["results"])
     raise AssertionError(f"Expected list or {{'results': [...]}} payload, got: {type(payload)!r}")
 
 
@@ -122,7 +123,7 @@ def _create_product(
     assert resp.status_code in (200, 201), (
         f"Product creation failed: {resp.status_code} {resp.text}"
     )
-    return resp.json()
+    return cast(dict[str, Any], resp.json())
 
 
 # ---------------------------------------------------------------------------
@@ -346,7 +347,7 @@ def test_invoice_rejections_payment_mismatch_stock_inactive_missing(
 
     def _post_inv(payload: dict[str, Any]) -> int:
         headers = {**auth_headers, "Idempotency-Key": str(uuid.uuid4())}
-        return client.post("/v1/invoices", json=payload, headers=headers).status_code
+        return int(client.post("/v1/invoices", json=payload, headers=headers).status_code)
 
     # 5a. Payment mismatch (100,000 instead of 119,000 with IVA 19%)
     assert _post_inv(
