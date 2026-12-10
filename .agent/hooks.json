@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Shell",
+        "condition": "command matches '(cat|less|head|tail|printenv|env).*\\.env|curl .*-d|wget .*--post'",
+        "command": "echo 'BLOCKED [SEC-EGRESS]: Reading .env or outbound data posting is prohibited.' && exit 1"
+      },
+      {
+        "matcher": "Edit|Write",
+        "condition": "target_path matches 'data/raw/|migrations/|contracts/domain_contract\\.yaml'",
+        "command": "test -f PLAN.md || (echo 'BLOCKED [GOV-01]: Create PLAN.md via spec-translator before modifying protected paths.' && exit 1)"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "condition": "target_path endsWith '.py'",
+        "command": "uv run ruff check --fix \"$TARGET_PATH\""
+      }
+    ],
+    "Stop": [
+      {
+        "command": "bash .agent/git-hooks/pre-commit"
+      }
+    ]
+  }
+}

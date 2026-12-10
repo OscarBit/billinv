@@ -1,0 +1,85 @@
+# ==============================================================================
+# Verispec-OS .gitignore
+# Tracks: README.md, LICENSE, CHANGELOG.md, AGENTS.md, .agent/, docs/, contracts/, tests/
+# Protects: Secrets, ephemeral AI session states, local R&D scratchpads
+# ==============================================================================
+
+# --- 1. Ephemeral Verispec-OS Workflow & AI Session Artifacts ---
+PLAN.md
+PLAN.*.md
+.agent/tmp/
+.agent/cache/
+.agent/session-logs/
+**/*_scratchpad.md
+**/RESEARCH_NOTES_DRAFT.md
+
+# Local AI CLI / IDE workspace state & transcripts (Claude, Codex, Antigravity, Cursor)
+.claude/
+.codex/
+.cursor/
+.antigravity/local/
+.aider*
+*.chat.json
+*.transcript.md
+
+# Track 4 R&D Spikes (local experiments stay untracked until promoted via Track 2/3)
+spikes/*
+!spikes/.gitkeep
+
+# --- 2. Secrets, Credentials & Environment Files (CRITICAL) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*.yaml
+*secret*.yml
+.aws/
+.gcp/
+
+# --- 3. Immutable / Heavy Data & Evidence Artifacts ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.db
+
+# --- 4. Python & Data Science Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.uv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+htmlcov/
+.coverage
+
+# --- 5. Node / Frontend / TypeScript ---
+node_modules/
+dist/
+build/
+.next/
+.vite/
+*.tsbuildinfo
+
+# --- 6. OS & Editor Junk ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/

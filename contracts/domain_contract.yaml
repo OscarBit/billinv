@@ -1,0 +1,351 @@
+version: "2.0"
+framework: "Verispec-OS"
+project: "billinv"
+company: "MZ"
+
+roles:
+  - Administrador
+  - Contable
+  - Vendedor
+
+never_expose:
+  User:
+    - password_hash
+    - totp_secret
+    - totp_recovery_codes
+    - api_token_hash
+  CompanyConfig:
+    - siigo_access_key
+
+entities:
+  User:
+    description: "Internal MZ user with mandatory Google Authenticator TOTP 2FA and optional inventory reception flag."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      username:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      full_name:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      document_id:
+        access: { Administrador: rw, Contable: r, Vendedor: none }
+        pii: true
+      email:
+        access: { Administrador: rw, Contable: r, Vendedor: r }
+        pii: true
+      role:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      recepcion_habilitada:
+        description: "Grants permission to register new inventory existence (Admin or enabled Vendedor)."
+        access: { Administrador: rw, Contable: r, Vendedor: r }
+      is_active:
+        Administrador: rw
+        Contable: r
+        Vendedor: none
+      totp_enabled:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+
+  CompanyConfig:
+    description: "Editable MZ fiscal, DIAN/UVT, and Siigo integration parameters."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      company_name:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      nit:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      address:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      email:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      phone:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      uvt_value_cop:
+        access: { Administrador: rw, Contable: rw, Vendedor: r }
+        type: decimal
+        bounds: { min: 1 }
+      max_uvt_consumidor_final:
+        access: { Administrador: rw, Contable: rw, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      consumidor_final_nit:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      iva_rate:
+        access: { Administrador: rw, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0, max: 1 }
+      siigo_username:
+        Administrador: rw
+        Contable: r
+        Vendedor: none
+      siigo_partner_id:
+        Administrador: rw
+        Contable: r
+        Vendedor: none
+
+  GemBox:
+    description: "Emerald box/lot tracked by carats, stone count, and Micro QR linked to Siigo SKU."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      box_code:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      siigo_product_id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      initial_carats:
+        access: { Administrador: rw, Contable: r, Vendedor: r }
+        type: decimal
+        unit: ct
+        bounds: { min: 0.01 }
+      initial_stones:
+        access: { Administrador: rw, Contable: r, Vendedor: r }
+        type: integer
+        bounds: { min: 1 }
+      sold_carats:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        unit: ct
+        bounds: { min: 0 }
+      sold_stones:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: integer
+        bounds: { min: 0 }
+      stock_carats:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        unit: ct
+        bounds: { min: 0 }
+      stock_stones:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: integer
+        bounds: { min: 0 }
+      shape:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      treatment:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      dimensions:
+        Administrador: rw
+        Contable: r
+        Vendedor: r
+      price_per_carat_cop:
+        access: { Administrador: rw, Contable: rw, Vendedor: r }
+        type: decimal
+        unit: COP
+        bounds: { min: 0 }
+      status:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      qr_payload:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+
+  Customer:
+    description: "DIAN buyer/third-party synced with Siigo /v1/customers."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      identification:
+        access: { Administrador: rw, Contable: rw, Vendedor: rw }
+        pii: true
+      id_type:
+        Administrador: rw
+        Contable: rw
+        Vendedor: rw
+      branch_office:
+        Administrador: rw
+        Contable: rw
+        Vendedor: rw
+      name:
+        access: { Administrador: rw, Contable: rw, Vendedor: rw }
+        pii: true
+      email:
+        access: { Administrador: rw, Contable: rw, Vendedor: rw }
+        pii: true
+      siigo_customer_id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+
+  Invoice:
+    description: "Electronic sales invoice stamped via Siigo POST /v1/invoices (append-only once emitted)."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      siigo_invoice_id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      idempotency_key:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      customer_id:
+        Administrador: rw
+        Contable: r
+        Vendedor: rw
+      seller_id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      subtotal_cop:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      iva_cop:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      total_cop:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      status:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      dian_cufe:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      created_at:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+
+  InvoiceItem:
+    description: "Line item deducting carats and stones from a specific GemBox."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      invoice_id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      box_code:
+        Administrador: rw
+        Contable: r
+        Vendedor: rw
+      sold_carats:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
+        type: decimal
+        unit: ct
+        bounds: { min: 0.01 }
+      sold_stones:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
+        type: integer
+        bounds: { min: 1 }
+      unit_price_per_carat_cop:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+      line_total_cop:
+        access: { Administrador: r, Contable: r, Vendedor: r }
+        type: decimal
+        bounds: { min: 0 }
+
+  InventoryReceipt:
+    description: "New existence intake record created only by Administrador or Vendedor with recepcion_habilitada."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      box_code:
+        Administrador: rw
+        Contable: r
+        Vendedor: rw
+      added_carats:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
+        type: decimal
+        unit: ct
+        bounds: { min: 0.01 }
+      added_stones:
+        access: { Administrador: rw, Contable: r, Vendedor: rw }
+        type: integer
+        bounds: { min: 1 }
+      created_by:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      created_at:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+
+  CreditNote:
+    description: "DIAN credit note via Siigo POST /v1/credit-notes to revert an emitted invoice."
+    fields:
+      id:
+        Administrador: r
+        Contable: r
+        Vendedor: r
+      invoice_id:
+        Administrador: rw
+        Contable: rw
+        Vendedor: none
+      siigo_credit_note_id:
+        Administrador: r
+        Contable: r
+        Vendedor: none
+      idempotency_key:
+        Administrador: r
+        Contable: r
+        Vendedor: none
+      reason_code:
+        Administrador: rw
+        Contable: rw
+        Vendedor: none
+      total_cop:
+        access: { Administrador: r, Contable: r, Vendedor: none }
+        type: decimal
+        bounds: { min: 0.01 }
+      created_by:
+        Administrador: r
+        Contable: r
+        Vendedor: none
+      created_at:
+        Administrador: r
+        Contable: r
+        Vendedor: none
