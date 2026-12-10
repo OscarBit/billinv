@@ -1,4 +1,24 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: billinv-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-billinv}
+      POSTGRES_USER: ${POSTGRES_USER:-billinv_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-billinv_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - billinv_pgdata:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-billinv_app} -d ${POSTGRES_DB:-billinv}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
   siigo-mock:
     build:
       context: .
@@ -23,3 +43,41 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+
+  billinv-api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: billinv-api
+    depends_on:
+      db:
+        condition: service_healthy
+      siigo-mock:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://billinv_app:billinv_dev_password@db:5432/billinv}
+      BILLINV_JWT_SECRET: ${BILLINV_JWT_SECRET:-}
+      SIIGO_BASE_URL: ${SIIGO_BASE_URL:-http://siigo-mock:8001}
+      SIIGO_USERNAME: ${SIIGO_USERNAME:-siigo_sandbox}
+      SIIGO_ACCESS_KEY: ${SIIGO_ACCESS_KEY:-sandbox_access_key}
+      SIIGO_PARTNER_ID: ${SIIGO_PARTNER_ID:-billinvPOS}
+      SIIGO_TIMEOUT_SECONDS: ${SIIGO_TIMEOUT_SECONDS:-120.0}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  billinv_pgdata:
