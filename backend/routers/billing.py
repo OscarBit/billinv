@@ -191,10 +191,22 @@ async def create_invoice(
     existing_invoice = db.scalar(select(Invoice).where(Invoice.idempotency_key == idempotency_key))
     if existing_invoice is not None:
         req_sig = sorted(
-            (i.box_code, Decimal(i.sold_carats), int(i.sold_stones)) for i in payload.items
+            (
+                i.box_code,
+                Decimal(i.sold_carats),
+                int(i.sold_stones),
+                Decimal(i.discount).quantize(Decimal("0.01")),
+            )
+            for i in payload.items
         )
         existing_sig = sorted(
-            (i.box_code, Decimal(i.sold_carats), int(i.sold_stones)) for i in existing_invoice.items
+            (
+                i.box_code,
+                Decimal(i.sold_carats),
+                int(i.sold_stones),
+                Decimal(i.discount_cop).quantize(Decimal("0.01")),
+            )
+            for i in existing_invoice.items
         )
         if existing_invoice.customer_id != customer.id or req_sig != existing_sig:
             raise HTTPException(
@@ -381,6 +393,7 @@ async def create_invoice(
         customer_id=customer.id,
         seller_id=current_user.id,
         subtotal_cop=subtotal_cop,
+        discount_cop=total_discount_cop,
         iva_cop=iva_cop,
         total_cop=total_cop,
         status="EMITTED",
@@ -397,6 +410,7 @@ async def create_invoice(
                 sold_carats=item.sold_carats,
                 sold_stones=item.sold_stones,
                 unit_price_per_carat_cop=unit_price,
+                discount_cop=item.discount,
                 line_total_cop=line_total,
             )
         )
@@ -508,7 +522,7 @@ async def create_credit_note(
             "description": f"Devolución {item.box_code}",
             "quantity": float(item.sold_carats),
             "price": float(item.unit_price_per_carat_cop),
-            "discount": 0.0,
+            "discount": float(item.discount_cop),
             "taxes": [{"id": settings.SIIGO_DEFAULT_TAX_IVA_ID}],
             "warehouse_id": settings.SIIGO_DEFAULT_WAREHOUSE_ID,
         }

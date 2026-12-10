@@ -102,6 +102,18 @@ def test_contract_schema_sync() -> None:
                 if low is not None and high is not None:
                     assert low <= high, f"Invalid bounds in {context}: min ({low}) > max ({high})"
 
+    # RN-01 ORM Sync: verify every contract entity and field exists on SQLAlchemy models
+    from backend import models as orm_models
+
+    for entity_name, entity_def in entities.items():
+        orm_cls = getattr(orm_models, entity_name, None)
+        assert orm_cls is not None, f"RN-01 Violation: ORM model '{entity_name}' missing."
+        declared_fields = set(entity_def["fields"].keys()) | set(never_expose.get(entity_name, []))
+        for field_name in declared_fields:
+            assert hasattr(orm_cls, field_name), (
+                f"RN-01 Violation: {entity_name}.{field_name} missing on ORM model."
+            )
+
 
 def validate_gem_sale(
     stock_carats: Decimal,

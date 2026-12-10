@@ -114,6 +114,9 @@ class Invoice(Base):
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), nullable=False)
     seller_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     subtotal_cop: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    discount_cop: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), nullable=False, default=Decimal("0.00")
+    )
     iva_cop: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     total_cop: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="EMITTED")
@@ -140,6 +143,9 @@ class InvoiceItem(Base):
     sold_carats: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     sold_stones: Mapped[int] = mapped_column(Integer, nullable=False)
     unit_price_per_carat_cop: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    discount_cop: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), nullable=False, default=Decimal("0.00")
+    )
     line_total_cop: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
 
     invoice: Mapped[Invoice] = relationship("Invoice", back_populates="items")

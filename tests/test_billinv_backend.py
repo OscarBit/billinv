@@ -32,10 +32,13 @@ NEVER_EXPOSE_CONFIG_FIELDS = {"siigo_access_key"}
 
 
 @pytest.fixture
-def env(tmp_path: Path) -> Iterator[tuple[TestClient, sessionmaker[Session]]]:
+def env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[TestClient, sessionmaker[Session]]]:
     """Provide an isolated SQLite DB per test and wire SiigoClient via ASGITransport."""
     db_path = tmp_path / "billinv_test.db"
     engine = create_engine_for_url(f"sqlite:///{db_path}")
+    monkeypatch.setattr("backend.main.engine", engine)
     Base.metadata.create_all(bind=engine)
     testing_session_local: sessionmaker[Session] = sessionmaker(
         autocommit=False,
